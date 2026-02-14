@@ -5,6 +5,15 @@
 ## User settings
 xcuserdata/
 
+## Build generated
+build/
+DerivedData/
+
+## Xcode temp files
+*.moved-aside
+*.xccheckout
+*.xcscmblueprint
+
 ## Obj-C/Swift specific
 *.hmap
 
@@ -60,3 +69,14 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# LLM documentation
+/llm_docs
+
+# Claude Code
+.claude/settings.local.json
