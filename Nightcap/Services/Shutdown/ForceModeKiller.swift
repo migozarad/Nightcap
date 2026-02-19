@@ -1,6 +1,6 @@
 import AppKit
 
-enum StrictModeKiller {
+enum ForceModeKiller {
     static func forceQuitUserApps() {
         let ownBundleID = Bundle.main.bundleIdentifier
         let excluded: Set<String> = ["com.apple.finder"]

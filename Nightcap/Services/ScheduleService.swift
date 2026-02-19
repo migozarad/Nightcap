@@ -47,10 +47,12 @@ final class ScheduleService {
         } else if countdownStart > now {
             beginActivity()
             let interval = countdownStart.timeIntervalSince(now)
-            scheduleTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: false) { [weak self] _ in
+            let timer = Timer(timeInterval: interval, repeats: false) { [weak self] _ in
                 guard let self else { return }
                 self.startCountdown(secondsRemaining: self.appState.countdownDuration)
             }
+            RunLoop.current.add(timer, forMode: .common)
+            scheduleTimer = timer
         }
     }
 
@@ -65,9 +67,11 @@ final class ScheduleService {
         }
 
         countdownTimer?.invalidate()
-        countdownTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+        let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
             self?.tick()
         }
+        RunLoop.current.add(timer, forMode: .common)
+        countdownTimer = timer
     }
 
     private func tick() {
@@ -91,7 +95,7 @@ final class ScheduleService {
 
         Task {
             let success = await shutdownService.performShutdown(
-                strictMode: appState.config.strictModeEnabled
+                forceMode: appState.config.forceModeEnabled
             )
             if !success {
                 notificationService.sendShutdownFailed()
@@ -109,7 +113,7 @@ final class ScheduleService {
 
         Task {
             let success = await shutdownService.performShutdown(
-                strictMode: appState.config.strictModeEnabled
+                forceMode: appState.config.forceModeEnabled
             )
             if !success {
                 notificationService.sendShutdownFailed()

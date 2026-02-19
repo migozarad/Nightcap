@@ -5,10 +5,7 @@ struct MenuBarRoot: View {
 
     var body: some View {
         if appState.isCountdownActive {
-            let countdown = String(format: "%d:%02d",
-                appState.countdownSecondsRemaining / 60,
-                appState.countdownSecondsRemaining % 60)
-            Text("menu.shutting_down_in \(countdown)")
+            Text(countdownAttributedString)
         } else if appState.config.isEffectivelyEnabled {
             Text(appState.nextShutdownDisplay)
         } else {
@@ -27,8 +24,8 @@ struct MenuBarRoot: View {
 
         Divider()
 
-        Toggle(isOn: $appState.config.strictModeEnabled) {
-            Text("menu.strict_mode")
+        Toggle(isOn: $appState.config.forceModeEnabled) {
+            Text("menu.force_mode")
         }
 
         Divider()
@@ -36,5 +33,15 @@ struct MenuBarRoot: View {
         Button(String(localized: "menu.quit")) {
             NSApplication.shared.terminate(nil)
         }
+    }
+
+    private var countdownAttributedString: AttributedString {
+        let countdown = String(format: "%d:%02d",
+            appState.countdownSecondsRemaining / 60,
+            appState.countdownSecondsRemaining % 60)
+        let text = String(localized: "menu.shutting_down_in \(countdown)")
+        var attributed = AttributedString(text)
+        attributed.font = .body.monospacedDigit()
+        return attributed
     }
 }

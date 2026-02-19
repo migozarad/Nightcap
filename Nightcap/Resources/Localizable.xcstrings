@@ -71,12 +71,12 @@
         }
       }
     },
-    "menu.strict_mode" : {
+    "menu.force_mode" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Strict mode"
+            "value" : "Force mode"
           }
         }
       }
@@ -151,7 +151,7 @@
         }
       }
     },
-    "settings.strict_mode_help" : {
+    "settings.force_mode_help" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {

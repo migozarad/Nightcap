@@ -4,7 +4,7 @@ struct ScheduleConfig: Codable, Equatable {
     var scheduleEnabled: Bool = false
     var daysOfWeek: Set<Weekday> = []
     var timeOfDay: String = "23:00"
-    var strictModeEnabled: Bool = false
+    var forceModeEnabled: Bool = false
     var countdownMinutes: Int = 5
 
     private static let userDefaultsKey = "scheduleConfig"

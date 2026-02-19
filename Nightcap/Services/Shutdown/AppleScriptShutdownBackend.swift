@@ -10,7 +10,7 @@ final class AppleScriptShutdownBackend: ShutdownBackend {
     }
 
     func forceQuitAndShutdown() async -> Bool {
-        StrictModeKiller.forceQuitUserApps()
+        ForceModeKiller.forceQuitUserApps()
         try? await Task.sleep(for: .seconds(1))
         return await shutdown()
     }

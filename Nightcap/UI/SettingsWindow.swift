@@ -41,8 +41,8 @@ struct SettingsWindow: View {
                 }
 
                 Section {
-                    Toggle(String(localized: "menu.strict_mode"), isOn: $appState.config.strictModeEnabled)
-                    Text("settings.strict_mode_help")
+                    Toggle(String(localized: "menu.force_mode"), isOn: $appState.config.forceModeEnabled)
+                    Text("settings.force_mode_help")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
