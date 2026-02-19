@@ -41,12 +41,12 @@
         }
       }
     },
-    "menu.shutting_down_in %@" : {
+    "menu.shutting_down" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shutting down in %@"
+            "value" : "Shutdown timer started"
           }
         }
       }

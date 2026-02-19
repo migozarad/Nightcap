@@ -5,7 +5,7 @@ struct MenuBarRoot: View {
 
     var body: some View {
         if appState.isCountdownActive {
-            Text(countdownAttributedString)
+            Text("menu.shutting_down")
         } else if appState.config.isEffectivelyEnabled {
             Text(appState.nextShutdownDisplay)
         } else {
@@ -33,15 +33,5 @@ struct MenuBarRoot: View {
         Button(String(localized: "menu.quit")) {
             NSApplication.shared.terminate(nil)
         }
-    }
-
-    private var countdownAttributedString: AttributedString {
-        let countdown = String(format: "%d:%02d",
-            appState.countdownSecondsRemaining / 60,
-            appState.countdownSecondsRemaining % 60)
-        let text = String(localized: "menu.shutting_down_in \(countdown)")
-        var attributed = AttributedString(text)
-        attributed.font = .body.monospacedDigit()
-        return attributed
     }
 }
