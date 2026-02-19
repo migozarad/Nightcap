@@ -4,49 +4,58 @@ struct SettingsWindow: View {
     @Bindable var appState: AppState
 
     var body: some View {
-        Form {
-            Section {
-                Toggle(String(localized: "settings.schedule_enabled"), isOn: $appState.config.scheduleEnabled)
+        VStack(spacing: 0) {
+            Form {
+                Section {
+                    Toggle(String(localized: "settings.schedule_enabled"), isOn: $appState.config.scheduleEnabled)
 
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("settings.days")
-                        .font(.headline)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("settings.days")
+                            .font(.headline)
 
-                    HStack(spacing: 6) {
-                        ForEach(Weekday.orderedForDisplay) { day in
-                            Toggle(day.shortName, isOn: dayBinding(for: day))
-                                .toggleStyle(.button)
+                        HStack(spacing: 6) {
+                            ForEach(Weekday.orderedForDisplay) { day in
+                                Toggle(day.shortName, isOn: dayBinding(for: day))
+                                    .toggleStyle(.button)
+                            }
+                        }
+
+                        if appState.config.daysOfWeek.isEmpty {
+                            Text("settings.days_hint")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
                     }
 
-                    if appState.config.daysOfWeek.isEmpty {
-                        Text("settings.days_hint")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+                    DatePicker(
+                        String(localized: "settings.time"),
+                        selection: timeBinding,
+                        displayedComponents: .hourAndMinute
+                    )
+
+                    Stepper(
+                        String(localized: "settings.countdown \(appState.config.countdownMinutes)"),
+                        value: $appState.config.countdownMinutes,
+                        in: 1...30
+                    )
                 }
 
-                DatePicker(
-                    String(localized: "settings.time"),
-                    selection: timeBinding,
-                    displayedComponents: .hourAndMinute
-                )
-
-                Stepper(
-                    String(localized: "settings.countdown \(appState.config.countdownMinutes)"),
-                    value: $appState.config.countdownMinutes,
-                    in: 1...30
-                )
+                Section {
+                    Toggle(String(localized: "menu.strict_mode"), isOn: $appState.config.strictModeEnabled)
+                    Text("settings.strict_mode_help")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
+            .formStyle(.grouped)
 
-            Section {
-                Toggle(String(localized: "menu.strict_mode"), isOn: $appState.config.strictModeEnabled)
-                Text("settings.strict_mode_help")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+            Text("v\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?").\(gitBuildNumber)")
+                .font(.caption)
+                .foregroundColor(.gray)
+                .frame(maxWidth: .infinity)
+                .padding(.top, -15)
+                .padding(.bottom, 10)
         }
-        .formStyle(.grouped)
         .frame(minWidth: 360, minHeight: 300)
         .onChange(of: appState.config) {
             appState.reschedule()
