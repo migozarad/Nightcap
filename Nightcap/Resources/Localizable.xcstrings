@@ -191,12 +191,12 @@
         }
       }
     },
-    "notif.countdown_started %lld" : {
+    "notif.shutdown_imminent" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shutdown in %lld minutes."
+            "value" : "Nightcap is shutting down your Mac."
           }
         }
       }

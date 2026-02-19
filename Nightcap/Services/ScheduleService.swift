@@ -60,7 +60,9 @@ final class ScheduleService {
         appState.countdownSecondsRemaining = secondsRemaining
 
         OverlayController.shared.showOverlays()
-        notificationService.sendCountdownStarted(minutes: appState.config.countdownMinutes)
+        if appState.isScreenLocked {
+            notificationService.sendShutdownImminent()
+        }
 
         countdownTimer?.invalidate()
         countdownTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in

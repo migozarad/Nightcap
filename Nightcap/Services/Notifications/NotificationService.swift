@@ -13,13 +13,13 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
         center.requestAuthorization(options: [.alert, .sound]) { _, _ in }
     }
 
-    func sendCountdownStarted(minutes: Int) {
+    func sendShutdownImminent() {
         let content = UNMutableNotificationContent()
         content.title = "Nightcap"
-        content.body = String(localized: "notif.countdown_started \(minutes)")
+        content.body = String(localized: "notif.shutdown_imminent")
         content.sound = .default
         let request = UNNotificationRequest(
-            identifier: "countdown_started",
+            identifier: "shutdown_imminent",
             content: content,
             trigger: nil
         )

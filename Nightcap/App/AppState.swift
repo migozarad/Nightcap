@@ -14,6 +14,7 @@ final class AppState {
     var countdownSecondsRemaining = 0
     var scheduledShutdownDate: Date?
     var isMacAsleep = false
+    var isScreenLocked = false
     var shouldShowSettings = false
     var isStarted = false
 
