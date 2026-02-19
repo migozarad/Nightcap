@@ -156,7 +156,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "May close apps without saving."
+            "value" : "⚠ May close apps without saving."
           }
         }
       }

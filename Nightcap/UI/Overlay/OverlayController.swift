@@ -8,6 +8,7 @@ final class OverlayController {
     var appState: AppState?
     private var windows: [NSWindow] = []
     private var isCentered = false
+    private var activeAnimators: [ObjectIdentifier: DisplayLinkAnimator] = [:]
 
     private init() {
         NotificationCenter.default.addObserver(
@@ -29,6 +30,7 @@ final class OverlayController {
     }
 
     func hideOverlays() {
+        stopAllAnimations()
         for window in windows {
             window.close()
         }
@@ -50,18 +52,10 @@ final class OverlayController {
         isCentered.toggle()
         for window in windows {
             guard let screen = window.screen ?? NSScreen.main else { continue }
-            let visibleFrame = screen.visibleFrame
             let size = window.frame.size
-
-            let x = visibleFrame.origin.x + (visibleFrame.width - size.width) / 2
-            let y: CGFloat
-            if isCentered {
-                y = visibleFrame.origin.y + (visibleFrame.height - size.height) / 2
-            } else {
-                y = visibleFrame.origin.y - size.height / 2 + 40
-            }
-
-            let newOrigin = NSPoint(x: x, y: y)
+            let newOrigin = isCentered
+                ? centeredOrigin(for: screen, size: size)
+                : defaultOrigin(for: screen, size: size)
             animateWindow(window, to: newOrigin)
         }
     }
@@ -70,16 +64,21 @@ final class OverlayController {
         let overlayView = CountdownOverlayView(appState: appState)
             .animation(.easeIn(duration: 0.3), value: appState.isCountdownActive)
 
-        let visibleFrame = screen.visibleFrame
         let overlayWidth: CGFloat = 480
         let overlayHeight: CGFloat = 300
 
-        let x = visibleFrame.origin.x + (visibleFrame.width - overlayWidth) / 2
-        let y = visibleFrame.origin.y - overlayHeight / 2 + 35
+        let origin = defaultOrigin(
+            for: screen,
+            size: NSSize(width: overlayWidth, height: overlayHeight)
+        )
+        let frame = NSRect(
+            x: origin.x,
+            y: origin.y,
+            width: overlayWidth,
+            height: overlayHeight
+        )
 
-        let frame = NSRect(x: x, y: y, width: overlayWidth, height: overlayHeight)
-
-        let window = NSWindow(
+        let window = OverlayWindow(
             contentRect: frame,
             styleMask: [.borderless],
             backing: .buffered,
@@ -93,8 +92,11 @@ final class OverlayController {
         window.isReleasedWhenClosed = false
         window.ignoresMouseEvents = false
         window.isMovable = true
-        window.isMovableByWindowBackground = true
+        window.isMovableByWindowBackground = false
         window.contentView = NSHostingView(rootView: overlayView)
+        window.onDoubleClick = { [weak self] in
+            self?.togglePosition()
+        }
 
         return window
     }
@@ -106,27 +108,79 @@ final class OverlayController {
         let dx = to.x - from.x
         let dy = to.y - from.y
 
-        let displayLink = DisplayLinkAnimator(duration: 0.8) { t in
+        let key = ObjectIdentifier(window)
+        activeAnimators[key]?.stop()
+
+        let displayLink = DisplayLinkAnimator(duration: 0.8) { [weak window, weak self] t in
+            guard let self, let window else { return }
             let springT = self.evaluateSpring(t: t, damping: 14, stiffness: 160, mass: 1.0)
             let currentX = from.x + dx * springT
             let currentY = from.y + dy * springT
             window.setFrameOrigin(NSPoint(x: currentX, y: currentY))
+
+            if t >= 1.0 {
+                self.activeAnimators.removeValue(forKey: key)
+            }
         }
+        activeAnimators[key] = displayLink
         displayLink.start()
     }
 
     private func evaluateSpring(t: CGFloat, damping: CGFloat, stiffness: CGFloat, mass: CGFloat) -> CGFloat {
         let omega = sqrt(stiffness / mass)
         let zeta = damping / (2 * sqrt(stiffness * mass))
-        let dampedOmega = omega * sqrt(1 - zeta * zeta)
-        let envelope = exp(-zeta * omega * t)
-        return 1 - envelope * (cos(dampedOmega * t) + (zeta * omega / dampedOmega) * sin(dampedOmega * t))
+        let clampedZeta = min(max(zeta, 0), 0.999)
+        let dampedOmega = omega * sqrt(1 - clampedZeta * clampedZeta)
+        let envelope = exp(-clampedZeta * omega * t)
+        return 1 - envelope * (
+            cos(dampedOmega * t) + (clampedZeta * omega / dampedOmega) * sin(dampedOmega * t)
+        )
+    }
+
+    private func centeredOrigin(for screen: NSScreen, size: NSSize) -> NSPoint {
+        let visibleFrame = screen.visibleFrame
+        let x = visibleFrame.origin.x + (visibleFrame.width - size.width) / 2
+        let y = visibleFrame.origin.y + (visibleFrame.height - size.height) / 2
+        return NSPoint(x: x, y: y)
+    }
+
+    private func defaultOrigin(for screen: NSScreen, size: NSSize) -> NSPoint {
+        let visibleFrame = screen.visibleFrame
+        let x = visibleFrame.origin.x + (visibleFrame.width - size.width) / 2
+        let y = visibleFrame.origin.y - size.height / 2 + 35
+        return NSPoint(x: x, y: y)
+    }
+
+    private func stopAllAnimations() {
+        for animator in activeAnimators.values {
+            animator.stop()
+        }
+        activeAnimators.removeAll()
     }
 
     @objc private func screenParamsChanged(_ note: Notification) {
         if !windows.isEmpty {
             reconfigureWindows()
         }
+    }
+}
+
+private final class OverlayWindow: NSWindow {
+    var onDoubleClick: (() -> Void)?
+
+    override var canBecomeKey: Bool { true }
+
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown, event.clickCount == 2 {
+            onDoubleClick?()
+            return
+        }
+        super.sendEvent(event)
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        let origin = frame.origin
+        setFrameOrigin(NSPoint(x: origin.x + event.deltaX, y: origin.y - event.deltaY))
     }
 }
 
@@ -168,9 +222,14 @@ private final class DisplayLinkAnimator {
         CVDisplayLinkStart(link)
     }
 
-    deinit {
+    func stop() {
         if let link = displayLink {
             CVDisplayLinkStop(link)
         }
+        displayLink = nil
+    }
+
+    deinit {
+        stop()
     }
 }

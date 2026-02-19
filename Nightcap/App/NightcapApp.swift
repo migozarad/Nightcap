@@ -9,7 +9,7 @@ struct NightcapApp: App {
         MenuBarExtra {
             MenuBarRoot(appState: appState)
         } label: {
-            Image(systemName: appState.menuBarIcon)
+            Image(appState.menuBarIcon)
         }
         .menuBarExtraStyle(.menu)
     }

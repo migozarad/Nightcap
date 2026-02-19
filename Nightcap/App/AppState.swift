@@ -22,7 +22,7 @@ final class AppState {
     var notificationService: NotificationService?
 
     var menuBarIcon: String {
-        config.isEffectivelyEnabled ? "moon.fill" : "moon"
+        config.isEffectivelyEnabled ? "MenuBarIconActive" : "MenuBarIcon"
     }
 
     var nextShutdownDisplay: String {
