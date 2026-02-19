@@ -28,10 +28,10 @@ final class ScheduleService {
     func reschedule() {
         scheduleTimer?.invalidate()
         scheduleTimer = nil
+        stopCountdown()
 
         guard let nextDate = NextOccurrence.nextDate(from: appState.config) else {
             appState.scheduledShutdownDate = nil
-            stopCountdown()
             endActivity()
             return
         }
