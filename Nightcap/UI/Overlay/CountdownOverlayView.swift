@@ -48,7 +48,7 @@ struct CountdownOverlayView: View {
                         .padding(.vertical, 10)
                 }
                 .buttonStyle(.plain)
-                .glassEffect(.regular.tint(isHovering ? .red.opacity(0.6) : .red).interactive())
+                .background(isHovering ? Color.red : Color.red.opacity(0.6), in: .capsule)
                 .onHover { hovering in
                     withAnimation(.easeOut(duration: 0.15)) {
                         isHovering = hovering
