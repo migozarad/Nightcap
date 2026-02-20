@@ -1,6 +1,26 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "menu.enable_schedule" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable schedule"
+          }
+        }
+      }
+    },
+    "menu.force_mode" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Force mode"
+          }
+        }
+      }
+    },
     "menu.next_shutdown %@" : {
       "localizations" : {
         "en" : {
@@ -41,22 +61,12 @@
         }
       }
     },
-    "menu.shutting_down" : {
+    "menu.quit" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shutdown timer started"
-          }
-        }
-      }
-    },
-    "menu.enable_schedule" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enable schedule"
+            "value" : "Quit"
           }
         }
       }
@@ -71,42 +81,82 @@
         }
       }
     },
-    "menu.force_mode" : {
+    "menu.shutting_down" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Force mode"
+            "value" : "Shutdown timer started"
           }
         }
       }
     },
-    "menu.quit" : {
+    "notif.shutdown_failed" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quit"
+            "value" : "Shutdown attempt failed. No retry."
           }
         }
       }
     },
-    "settings.title" : {
+    "notif.shutdown_imminent" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nightcap Settings"
+            "value" : "Nightcap is shutting down your Mac."
           }
         }
       }
     },
-    "settings.schedule_enabled" : {
+    "notif.shutdown_skipped_sleep" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schedule enabled"
+            "value" : "Skipped shutdown because Mac was asleep."
+          }
+        }
+      }
+    },
+    "overlay.scheduled_at %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scheduled at %@"
+          }
+        }
+      }
+    },
+    "overlay.shutdown_in" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shutting down in"
+          }
+        }
+      }
+    },
+    "overlay.shutdown_now" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shut down now"
+          }
+        }
+      }
+    },
+    "settings.countdown %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Countdown: %lld min"
           }
         }
       }
@@ -131,26 +181,6 @@
         }
       }
     },
-    "settings.time" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Time"
-          }
-        }
-      }
-    },
-    "settings.countdown %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Countdown: %lld min"
-          }
-        }
-      }
-    },
     "settings.force_mode_help" : {
       "localizations" : {
         "en" : {
@@ -161,62 +191,42 @@
         }
       }
     },
-    "overlay.shutdown_in" : {
+    "settings.schedule_enabled" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shutting down in"
+            "value" : "Schedule enabled"
           }
         }
       }
     },
-    "overlay.scheduled_at %@" : {
+    "settings.time" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scheduled at %@"
+            "value" : "Time"
           }
         }
       }
     },
-    "overlay.shutdown_now" : {
+    "settings.title" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shut down now"
+            "value" : "Nightcap Settings"
           }
         }
       }
     },
-    "notif.shutdown_imminent" : {
+    "v%@.%@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nightcap is shutting down your Mac."
-          }
-        }
-      }
-    },
-    "notif.shutdown_failed" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shutdown attempt failed. No retry."
-          }
-        }
-      }
-    },
-    "notif.shutdown_skipped_sleep" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skipped shutdown because Mac was asleep."
+            "state" : "new",
+            "value" : "v%1$@.%2$@"
           }
         }
       }
