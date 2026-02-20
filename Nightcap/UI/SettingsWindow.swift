@@ -49,9 +49,14 @@ struct SettingsWindow: View {
             }
             .formStyle(.grouped)
 
-            Text("v\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?").\(gitBuildNumber)")
+            HStack(spacing: 4) {
+                Text("v\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?").\(gitBuildNumber)")
+                    .foregroundColor(.gray)
+                Text("·")
+                    .foregroundColor(.gray)
+                Link("Aintsoft.com", destination: URL(string: "https://aintsoft.com")!)
+            }
                 .font(.caption)
-                .foregroundColor(.gray)
                 .frame(maxWidth: .infinity)
                 .padding(.top, -15)
                 .padding(.bottom, 10)
