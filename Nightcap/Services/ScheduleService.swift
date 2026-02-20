@@ -9,6 +9,7 @@ final class ScheduleService {
     private var scheduleTimer: Timer?
     private var countdownTimer: Timer?
     private var activityToken: NSObjectProtocol?
+    private var lastCompletedShutdownDate: Date?
 
     init(appState: AppState, shutdownService: ShutdownService, notificationService: NotificationService) {
         self.appState = appState
@@ -30,7 +31,9 @@ final class ScheduleService {
         scheduleTimer = nil
         stopCountdown()
 
-        guard let nextDate = NextOccurrence.nextDate(from: appState.config) else {
+        let after = lastCompletedShutdownDate ?? Date()
+        lastCompletedShutdownDate = nil
+        guard let nextDate = NextOccurrence.nextDate(from: appState.config, after: after) else {
             appState.scheduledShutdownDate = nil
             endActivity()
             return
@@ -100,6 +103,7 @@ final class ScheduleService {
             if !success {
                 notificationService.sendShutdownFailed()
             }
+            lastCompletedShutdownDate = appState.scheduledShutdownDate
             reschedule()
         }
     }
@@ -118,6 +122,7 @@ final class ScheduleService {
             if !success {
                 notificationService.sendShutdownFailed()
             }
+            lastCompletedShutdownDate = appState.scheduledShutdownDate
             reschedule()
         }
     }
