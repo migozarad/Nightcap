@@ -64,7 +64,11 @@ final class AppState {
         self.notificationService = notifService
         notifService.requestPermissionIfNeeded()
 
-        let shutdownBackend = AppleScriptShutdownBackend()
+        #if DEBUG
+        let shutdownBackend: ShutdownBackend = MockShutdownBackend()
+        #else
+        let shutdownBackend: ShutdownBackend = AppleScriptShutdownBackend()
+        #endif
         let shutdownService = ShutdownService(backend: shutdownBackend)
 
         let sleepWatcher = SleepWatcher(appState: self)
