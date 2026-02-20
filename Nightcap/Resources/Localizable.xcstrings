@@ -121,12 +121,12 @@
         }
       }
     },
-    "overlay.scheduled_at %@" : {
+    "overlay.shutdown_at %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scheduled at %@"
+            "value" : "Shut down at %@"
           }
         }
       }

@@ -24,7 +24,7 @@ struct CountdownOverlayView: View {
             VStack(spacing: 16) {
                 if let date = appState.scheduledShutdownDate {
                     let formatter = DateFormatter.shortTime
-                    Text("overlay.scheduled_at \(formatter.string(from: date))")
+                    Text("overlay.shutdown_at \(formatter.string(from: date))")
                         .font(.caption)
                         .fontWeight(.semibold)
                         .textCase(.uppercase)

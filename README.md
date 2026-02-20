@@ -20,6 +20,10 @@ Nightcap is a macOS menu bar app for recurring shutdown routines. You pick days 
 - Localized string catalog (`Localizable.xcstrings`)
 - No analytics or telemetry
 
+## Download
+
+Grab the latest DMG from [Releases](../../releases/latest). The app is signed and notarized — open the DMG, drag Nightcap to Applications, done.
+
 ## Requirements
 
 - macOS 26+ (Tahoe)
@@ -73,7 +77,19 @@ Nightcap/
   Services/     Scheduling, notifications, sleep/lock watch, shutdown backends
   Models/       Schedule and weekday models
   Resources/    Localization files
+scripts/
+  release.sh    Build, sign, notarize, and publish a release
 ```
+
+## Releasing
+
+To create a signed, notarized release DMG and upload it to GitHub:
+
+```sh
+./scripts/release.sh
+```
+
+This builds Release, signs with Developer ID, notarizes with Apple, staples the ticket, tags the commit, and uploads to GitHub Releases. Requires a Developer ID Application certificate and notarization credentials stored via `xcrun notarytool store-credentials`.
 
 ## Architecture
 

@@ -33,7 +33,7 @@ Nightcap is a menu bar app with one shared observable state object (`AppState`) 
 - `Nightcap/Services/Shutdown/*`
   - backend abstraction for shutdown execution
   - `AppleScriptShutdownBackend`: real shutdown
-  - `MockShutdownBackend` (`Debug` only): no-op/test behavior
+  - `MockShutdownBackend` (`Debug` only): sends notification instead of real shutdown
 
 ## Runtime Flow
 
