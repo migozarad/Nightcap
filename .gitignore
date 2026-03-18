@@ -78,5 +78,8 @@ fastlane/test_output
 # LLM documentation
 /llm_docs
 
+# Auto-generated build info
+Nightcap/BuildInfo.swift
+
 # Claude Code
 .claude/
