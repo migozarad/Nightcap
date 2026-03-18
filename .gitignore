@@ -79,4 +79,4 @@ fastlane/test_output
 /llm_docs
 
 # Claude Code
-.claude/settings.local.json
+.claude/

@@ -27,22 +27,70 @@ codesign --force --sign "Developer ID Application: AINTSOFT BILISIM TEKNOLOJILER
 
 # Get version for tag
 VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$APP_PATH/Contents/Info.plist")
-BUILD=$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" "$APP_PATH/Contents/Info.plist")
+BUILD=$(git rev-list HEAD --count)
 TAG="v${VERSION}.${BUILD}"
 
-# Create DMG
+# Create DMG with Applications alias
 DMG_PATH="/tmp/Nightcap-${TAG}.dmg"
+RW_DMG="/tmp/Nightcap-rw.dmg"
 echo "Creating DMG..."
-rm -f "$DMG_PATH"
-hdiutil create -volname "Nightcap" -srcfolder "$APP_PATH" -ov -format UDZO "$DMG_PATH"
+rm -f "$DMG_PATH" "$RW_DMG"
 
-# Notarize
+# Create writable DMG
+hdiutil create -volname "Nightcap" -size 20m -fs HFS+ -layout NONE "$RW_DMG"
+hdiutil attach "$RW_DMG" -mountpoint /Volumes/Nightcap
+
+# Copy app and create Finder alias to Applications
+cp -R "$APP_PATH" /Volumes/Nightcap/
+osascript -e 'tell application "Finder" to make alias file to POSIX file "/Applications" at POSIX file "/Volumes/Nightcap"'
+
+# Set custom icon on Applications alias
+fileicon set /Volumes/Nightcap/Applications /System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/ApplicationsFolderIcon.icns
+
+# Set background and icon layout
+mkdir /Volumes/Nightcap/.background
+cp assets/dmg-background.png /Volumes/Nightcap/.background/background.png
+osascript << 'APPLESCRIPT'
+tell application "Finder"
+  tell disk "Nightcap"
+    open
+    set current view of container window to icon view
+    set toolbar visible of container window to false
+    set statusbar visible of container window to false
+    set the bounds of container window to {200, 120, 800, 520}
+    set theViewOptions to icon view options of container window
+    set arrangement of theViewOptions to not arranged
+    set icon size of theViewOptions to 128
+    set background picture of theViewOptions to file ".background:background.png"
+    set position of item "Nightcap.app" of container window to {150, 195}
+    set position of item "Applications" of container window to {450, 195}
+    close
+    open
+    update without registering applications
+    delay 2
+    close
+  end tell
+end tell
+APPLESCRIPT
+
+# Hide extension on app
+SetFile -a E /Volumes/Nightcap/Nightcap.app 2>/dev/null || true
+
+sync
+hdiutil detach /Volumes/Nightcap
+hdiutil convert "$RW_DMG" -format UDZO -o "$DMG_PATH"
+rm -f "$RW_DMG"
+
+# Notarize (non-blocking — continues to release even if notarization fails)
 echo "Notarizing (this may take a few minutes)..."
-xcrun notarytool submit "$DMG_PATH" --keychain-profile "Nightcap-Notarize" --wait
-
-# Staple
-echo "Stapling..."
-xcrun stapler staple "$DMG_PATH"
+NOTARY_OUTPUT=$(xcrun notarytool submit "$DMG_PATH" --keychain-profile "notary-profile" --wait 2>&1) || true
+echo "$NOTARY_OUTPUT"
+if echo "$NOTARY_OUTPUT" | grep -q "status: Accepted"; then
+  echo "Stapling..."
+  xcrun stapler staple "$DMG_PATH"
+else
+  echo "⚠️  Notarization failed — releasing without notarization."
+fi
 
 # Tag and release
 echo "Creating GitHub release ${TAG}..."

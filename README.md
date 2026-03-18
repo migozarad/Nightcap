@@ -22,7 +22,9 @@ Nightcap is a macOS menu bar app for recurring shutdown routines. You pick days 
 
 ## Download
 
-Grab the latest DMG from [Releases](../../releases/latest). The app is signed and notarized — open the DMG, drag Nightcap to Applications, done.
+Grab the latest DMG from [Releases](../../releases/latest). Open the DMG, drag Nightcap to Applications, done.
+
+> **Note:** The app is signed but not yet notarized by Apple. On first launch macOS may show *"Apple could not verify…"*. To open it, **right-click the app → Open**, then click **Open** in the dialog. This is only needed once.
 
 ## Requirements
 
